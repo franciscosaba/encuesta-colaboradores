@@ -617,7 +617,7 @@ function renderEnviado(root,v){
    <h1>¡Gracias! Tus respuestas fueron enviadas</h1>
    <p class="muted">Código de registro: <b class="num">${esc(SV.radicado)}</b></p>
    <p style="max-width:56ch">Tu participación contribuye a la mejora continua del Colegio Bilingüe San Juan de Ávila. Los resultados se analizarán de forma agregada.</p>
-   <div class="note pend small" style="text-align:left">Prototipo: este registro se agregó solo a la memoria de esta pestaña y ya puedes verlo en el módulo administrativo. Se pierde al recargar la página porque el almacenamiento definitivo aún no está conectado.</div>
+   ${PUBLICACION?'':'<div class="note pend small" style="text-align:left">Prototipo: este registro se agregó solo a la memoria de esta pestaña y ya puedes verlo en el módulo administrativo. Se pierde al recargar la página porque el almacenamiento definitivo aún no está conectado.</div>'}
    <button class="btn" id="b-ini">Volver al inicio</button></div></div>`;
   $('#b-ini').onclick=()=>{Object.assign(SV,{paso:'inicio',bi:0,nombre:'',token:null,resp:{},idem:null,radicado:null});renderEncuesta()};
 }
@@ -1590,7 +1590,7 @@ function pantallaSinConexion(root){root.innerHTML=`<div class="sv"><div class="c
 async function loginReal(email,pass,msg){
   msg('<div class="note small">Verificando…</div>');
   const {error}=await SB.auth.signInWithPassword({email,password:pass});
-  if(error){msg('<div class="note bad">Correo o contraseña incorrectos.</div>');return}
+  if(error){const cred=error.status===400||/invalid|credentials/i.test(error.message||'');msg(cred?'<div class="note bad">Correo o contraseña incorrectos.</div>':'<div class="note bad">No fue posible conectarse con la base de datos. Revisa tu conexión a internet e inténtalo de nuevo.</div>');return}
   const {data:ok,error:e2}=await SB.rpc('soy_admin');
   if(e2||!ok){await SB.auth.signOut();msg('<div class="note bad">Este usuario no tiene permiso para el módulo administrativo.</div>');return}
   await cargarAdmin(email);
@@ -1791,7 +1791,7 @@ PUT  /api/admin/poblacion/{version} {colaboradoresActivos} → registra el cambi
 POST /api/admin/versiones         {duplicarDe, vigencia} · PUT /api/admin/versiones/{id}/preguntas (solo borradores sin respuestas)
 GET  /api/admin/bitacora          → eventos inalterables</div>
    <p class="xs muted">En el código, todas las operaciones pasan por un adaptador («Backend»). Para conectar el servicio definitivo se reemplaza el adaptador de demostración por uno que llame a estos servicios, sin rehacer las pantallas.</p></div>`;
-  $('#c-save').onclick=()=>{Object.assign(c,{objetivo:$('#c-obj').value.trim(),poblacionObjetivo:$('#c-pob').value.trim(),caracteristicas:$('#c-car').value.trim(),fechaInicio:$('#c-fi').value,fechaFin:$('#c-ff').value,modalidad:$('#c-mod').value.trim()});audit('Configuración actualizada','Datos de la ficha técnica');toast('Configuración guardada para esta sesión.')};
+  $('#c-save').onclick=()=>{Object.assign(c,{objetivo:$('#c-obj').value.trim(),poblacionObjetivo:$('#c-pob').value.trim(),caracteristicas:$('#c-car').value.trim(),fechaInicio:$('#c-fi').value,fechaFin:$('#c-ff').value,modalidad:$('#c-mod').value.trim()});audit('Configuración actualizada','Datos de la ficha técnica');toast(PUBLICACION?'Configuración guardada.':'Configuración guardada para esta sesión.')};
   $('#c-reset').onclick=()=>{$('#c-reset-c').innerHTML='<div class="note bad small stack"><span>Se reemplazarán todos los datos de esta sesión por los de demostración.</span><div class="row"><button class="btn sm danger" id="c-reset-ok">Sí, restablecer</button><button class="btn sm" id="c-reset-no">Cancelar</button></div></div>';$('#c-reset-no').onclick=()=>$('#c-reset-c').innerHTML='';$('#c-reset-ok').onclick=()=>{const ses=S.sesion;iniciarDatos();S.sesion=ses;S.f.version='V2026';toast('Datos de demostración restablecidos.');renderAdmin()}};
 }
 
