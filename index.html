@@ -1590,7 +1590,7 @@ function pantallaSinConexion(root){root.innerHTML=`<div class="sv"><div class="c
 async function loginReal(email,pass,msg){
   msg('<div class="note small">Verificando…</div>');
   const {error}=await SB.auth.signInWithPassword({email,password:pass});
-  if(error){const cred=error.status===400||/invalid|credentials/i.test(error.message||'');msg(cred?'<div class="note bad">Correo o contraseña incorrectos.</div>':'<div class="note bad">No fue posible conectarse con la base de datos. Revisa tu conexión a internet e inténtalo de nuevo.</div>');return}
+  if(error){msg('<div class="note bad">Correo o contraseña incorrectos.</div>');return}
   const {data:ok,error:e2}=await SB.rpc('soy_admin');
   if(e2||!ok){await SB.auth.signOut();msg('<div class="note bad">Este usuario no tiene permiso para el módulo administrativo.</div>');return}
   await cargarAdmin(email);
